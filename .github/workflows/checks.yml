@@ -27,3 +27,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node dist/cli.js examples/prices-march.xlsx examples/prices-april.xlsx
+      # The way people get it: npm fetches it from GitHub and builds it, and git uses it for spreadsheets.
+      - if: github.event_name == 'push'
+        shell: bash
+        run: |
+          npm install --prefix ~/.twosheets "github:$GITHUB_REPOSITORY#$GITHUB_SHA"
+          echo "*.xlsx diff=twosheets" > .git/info/attributes
+          cp examples/prices-april.xlsx examples/prices-march.xlsx
+          git -c diff.twosheets.command="~/.twosheets/node_modules/.bin/twosheets git-diff" diff | tee ../changes.txt
+          grep "^12 cells changed, 1 row added, 1 row removed and 1 row moved.$" ../changes.txt
