@@ -526,7 +526,7 @@ test("git-diff tells people who start it by hand what to do", () => {
 test("git-setup prints the settings and changes nothing", () => {
   const text = printed("git-setup");
   for (const type of ["xlsx", "xlsm", "xls", "ods", "csv", "tsv"]) assert.ok(text.includes(`\n*.${type} diff=twosheets\n`), type);
-  assert.ok(text.includes('\ngit config --global diff.twosheets.command "twosheets git-diff"\n'));
+  assert.ok(text.includes('\ngit config --global diff.twosheets.command "~/.twosheets/node_modules/.bin/twosheets git-diff"\n'));
   for (const name of [".gitattributes", ".gitconfig", ".config"]) assert.equal(existsSync(join(folder, name)), false);
 });
 

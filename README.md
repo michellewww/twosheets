@@ -4,7 +4,7 @@
 
 [**Open Twosheets in your browser**](https://michellewww.github.io/twosheets/) – nothing to install, no account, and your files never leave your computer. The page is a single file that also works without internet.
 
-In a terminal with [Node.js](https://nodejs.org) 22 or newer: `npx twosheets old.xlsx new.xlsx`
+In a terminal with [Node.js](https://nodejs.org) 22 or newer: `npx github:michellewww/twosheets old.xlsx new.xlsx`
 
 Someone sends you a new version of a spreadsheet. One row was inserted near the top, and now a comparison cell by cell marks everything below it as changed. Twosheets first finds the same row in both files, even when it moved, and then shows you only what is really different.
 
@@ -35,7 +35,7 @@ The picture shows a part of two price lists. Both files are in [examples](exampl
 You need [Node.js](https://nodejs.org) 22 or newer. The two files here are in [examples](examples).
 
 ```bash
-npx twosheets prices-march.xlsx prices-april.xlsx
+npx github:michellewww/twosheets prices-march.xlsx prices-april.xlsx
 ```
 
 ```text
@@ -71,7 +71,7 @@ Rows were matched by “Supplier”.
 Use --all to list the calculated results.
 ```
 
-`--html report.html` and `--xlsx report.xlsx` save the result as a report. `npx twosheets --help` lists all options.
+`--html report.html` and `--xlsx report.xlsx` save the result as a report. `--help` lists all options.
 
 For scripts, `--json` prints everything with cell addresses, old and new values and formulas. The fields are described in [src/cli/json.ts](src/cli/json.ts). With `--exit-code`, the command ends with 1 when something differs. When something goes wrong, it always ends with 2.
 
@@ -80,12 +80,16 @@ For scripts, `--json` prints everything with cell addresses, old and new values 
 Git can show changed cells instead of “Binary files differ”, and it works for CSV files too. This prints the two short steps to set it up:
 
 ```bash
-npx twosheets git-setup
+npx github:michellewww/twosheets git-setup
 ```
 
 After that, `git diff` prints a spreadsheet the way you see it above.
 
 ### In your own code
+
+```bash
+npm install github:michellewww/twosheets
+```
 
 ```js
 import { readFile } from "node:fs/promises";

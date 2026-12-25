@@ -1218,7 +1218,7 @@ button:disabled {
 
 .about pre {
   margin: 0.5rem 0 0;
-  overflow-x: auto;
+  white-space: pre-wrap;
 }
 
 .about code {

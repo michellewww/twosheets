@@ -23,14 +23,10 @@ export const GIT_SETUP = `To see readable changes of spreadsheets in "git diff":
 
 2. Install Twosheets and tell git about it, once on every computer:
 
-npm install --global twosheets
-git config --global diff.twosheets.command "twosheets git-diff"
+npm install --prefix ~/.twosheets github:michellewww/twosheets
+git config --global diff.twosheets.command "~/.twosheets/node_modules/.bin/twosheets git-diff"
 
-   Without installing, this works as well, only slower:
-
-git config --global diff.twosheets.command "npx --yes --prefix ~ twosheets git-diff"
-
-   (--prefix ~ keeps npx from running a program that came with a repository.)
+   To get a newer version later, run the first line again.
 
 Nothing has been changed yet. Good to know for later:
 
