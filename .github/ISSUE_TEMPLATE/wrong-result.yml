@@ -1,0 +1,29 @@
+name: Wrong result
+description: Two files are compared in a way that is not right
+labels: [wrong result]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Reports like this make Twosheets better for everyone.
+        Please do not attach files with private data. Two tiny made-up files that show the same problem are perfect.
+  - type: textarea
+    attributes:
+      label: The two tables
+      description: Attach two small files, or paste the cells from before and after.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What Twosheets says
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Where you ran it
+      description: The browser and its version, or the version printed by "twosheets --version"

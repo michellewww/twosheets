@@ -1,0 +1,6 @@
+# The same line endings on every computer.
+* text=auto eol=lf
+
+# These files must stay exactly as they are, including their line endings.
+test/files/** -text
+*.xlsx binary diff=twosheets

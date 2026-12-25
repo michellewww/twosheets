@@ -1,0 +1,51 @@
+{
+  "name": "twosheets",
+  "version": "0.1.0",
+  "description": "See what really changed between two spreadsheets. Matches rows even when they move. Excel, CSV and LibreOffice files, in the browser or the terminal.",
+  "keywords": [
+    "excel",
+    "xlsx",
+    "csv",
+    "ods",
+    "diff",
+    "compare",
+    "spreadsheet",
+    "git-diff",
+    "cli"
+  ],
+  "homepage": "https://michellewww.github.io/twosheets/",
+  "repository": "github:michellewww/twosheets",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "twosheets": "dist/cli.js"
+  },
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/cli.js",
+    "dist/index.js",
+    "dist/types"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node --test \"test/*.test.ts\"",
+    "check": "tsc --noEmit",
+    "prepublishOnly": "npm run check && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
