@@ -226,7 +226,14 @@ function matchEdited(t: Table, columns: number[], m: Matches, like: Likeness, ke
   };
 
   /** Rows with nothing but numbers, such as a total without a label. Only their place can tell which one is which. */
-  const onlyNumbers = (rows: number[], side: "a" | "b"): number[] => rows.filter((r) => !key?.[side][r] && isNameless(t[side], t.values, columns, r));
+  const onlyNumbers = (rows: number[], side: "a" | "b", except = -1): number[] => {
+    const others = columns.filter((k) => k !== except);
+    return rows.filter((r) => !key?.[side][r] && isNameless(t[side], t.values, others, r));
+  };
+  /** Subtotals often have the same label. The first one belongs to the rows above it. */
+  const matchSums = ({ a, b }: Gap): void => {
+    if (label >= 0) firstWithFirst({ a: onlyNumbers(a, "a", label), b: onlyNumbers(b, "b", label) }, m, t.a[label], t.b[label]);
+  };
 
   const inLine = ({ a, b }: Gap): void => {
     const x = onlyNumbers(a, "a");
@@ -261,6 +268,7 @@ function matchEdited(t: Table, columns: number[], m: Matches, like: Likeness, ke
     else anywhere(gap, false);
     lookCloser(gap);
   }
+  for (const gap of allGaps()) matchSums(gap);
   for (const gap of allGaps()) {
     inLine(gap);
     lookCloser(gap);
@@ -277,6 +285,15 @@ function byNumber(rows: number[], ids: Int32Array): Map<number, number[]> {
     else out.set(ids[rows[n]], [rows[n]]);
   }
   return out;
+}
+
+/** Matches rows with the same number, such as those with the same label: the first one with the first one, and so on. */
+function firstWithFirst({ a, b }: Gap, m: Matches, idsA: Int32Array, idsB: Int32Array): void {
+  const waiting = byNumber(b, idsB);
+  for (const i of a) {
+    const j = idsA[i] === 0 ? undefined : waiting.get(idsA[i])?.pop();
+    if (j !== undefined) m.pair(i, j);
+  }
 }
 
 /**
@@ -371,15 +388,8 @@ function matchGroup({ a, b }: Gap, m: Matches, whole: RowIds, like: Likeness): v
 
 /** The other rows with the same key, such as two subtotals with new sums: first those between the same neighbours, then as they come. */
 function matchNamesakes(t: Table, m: Matches, key: RowIds): void {
-  const inOrder = ({ a, b }: Gap): void => {
-    const waiting = byNumber(b, key.b);
-    for (const i of a) {
-      const j = key.a[i] === 0 ? undefined : waiting.get(key.a[i])?.pop();
-      if (j !== undefined) m.pair(i, j);
-    }
-  };
-  for (const gap of gaps(m, { a: [...Array(t.na).keys()], b: [...Array(t.nb).keys()] })) inOrder(gap);
-  inOrder(m.rest());
+  for (const gap of gaps(m, { a: [...Array(t.na).keys()], b: [...Array(t.nb).keys()] })) firstWithFirst(gap, m, key.a, key.b);
+  firstWithFirst(m.rest(), m, key.a, key.b);
 }
 
 /**
@@ -511,19 +521,22 @@ export function matchRows(table: Table, wanted: number[] | "content" | null, { c
     return best!;
   };
 
+  // An ID stays with its row, unless all rows were numbered again. Then the difference is large.
+  const hasIds = (key: number[]): boolean => key.some((k) => namesRows(t.names[k]));
+  const candidates = wanted === null ? keyCandidates(t, keys) : [];
   let best: Found | null = null;
-  for (const key of wanted === null ? keyCandidates(t, keys) : []) {
+  for (const key of [...candidates.filter(hasIds), ...candidates.filter((key) => !hasIds(key))]) {
     const found = byKey(key);
-    if (!best || found.cost < best.cost * 0.95 - 1) best = found;
+    if (!best || found.cost < best.cost * (hasIds(best.key) && !hasIds(key) ? 0.5 : 0.95) - 1) best = found;
   }
   if (!best || best.cost > goodEnough) {
     const found = byContent();
     // Rows with a name are easier to follow, so whole rows have to do clearly better.
-    if (!best || found.cost <= best.cost * 0.8 - 1) best = found;
+    if (!best || found.cost <= best.cost * (hasIds(best.key) ? 0.5 : 0.8) - 1) best = found;
   }
   for (const k of wanted === null ? counters : []) {
     const found = byKey([k]);
-    const isBetterName: boolean = namesRows(t.names[k]) && !best.key.some((other) => namesRows(t.names[other]));
+    const isBetterName: boolean = hasIds([k]) && !hasIds(best.key);
     if (found.cost < best.cost * 0.95 - 1 || (found.cost <= best.cost && isBetterName)) best = found;
   }
   return { toB: best.toB, key: best.key };

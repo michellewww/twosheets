@@ -645,6 +645,35 @@ test("a subtotal stays with the rows above it when a whole section goes", () => 
   assert.deepEqual(back.sheets[0].rows.filter((r) => r.a < 0).map((r) => rows[r.b][0]), ["Trains", "Hotels", "Subtotal"]);
 });
 
+test("the only subtotal is found again when a new section brings another one", () => {
+  const costs: Rows = [["Rent", 900, 880], ["Power", 120, 131], ["Water", 75, 71], ["Phones", 40, 38]];
+  const old: Rows = [["Position", "Plan", "Actual"], ["Office"], ...costs, ["Subtotal", 1135, 1120], [null, 1135, 1120]];
+  const travel: Rows = [["Travel"], ["Trains", 340, 352], ["Hotels", 560, 498], ["Flights", 215, 260], ["Subtotal", 1115, 1110]];
+  const now: Rows = [["Position", "Plan", "Actual"], ["Office"], ...costs.slice(0, 3), ["Subtotal", 1095, 1082], ...travel, [null, 2210, 2192]];
+  assert.deepEqual(reportRows(old, now).filter((line) => !line.startsWith("+")), [
+    "4 cells changed, 5 rows added and 1 row removed.",
+    "- row 6",
+    "value Plan 7→6: 1135 → 1095",
+    "value Actual 7→6: 1120 → 1082",
+    "value Plan 8→12: 1135 → 2210",
+    "value Actual 8→12: 1120 → 2192",
+  ]);
+});
+
+test("an ID says more than a word that comes back in another row", () => {
+  const old: Rows = [
+    ["Code", "Colour", "State", "Stock", "Price", "Since"],
+    ["K-10", "indigo", "hold", 583, 194.2, "2024-01-02"],
+    ["K-17", "river", "closed", 761, 506.34, "2027-05-05"],
+    ["K-24", "quartz", "hold", 106, 431.72, "2028-03-01"],
+    ["K-31", "amber", "open", 772, 647.42, "2024-08-05"],
+    ["K-38", "delta", "hold", 997, 853.19, "2028-05-20"],
+    ["K-45", "linden", "closed", 734, 665.72, "2025-12-28"],
+  ];
+  const now = insert(old.filter((_, n) => n !== 3), 4, ["K-52", "quartz", "hold", 670, 401.71, "2021-10-25"]);
+  assert.deepEqual(reportRows(old, now), ["1 row added and 1 row removed.", "- row 4", "+ row 5"]);
+});
+
 test("the last of several equal rows is the one that went", () => {
   const list = csv("City,Stop\nRome,yes\nOslo,yes\n-,-\nBern,yes\nKiel,no\n-,-\nLinz,no\nBonn,yes\n-,-");
   const shorter = csv("City,Stop\nRome,no\nOslo,yes\n-,-\nLinz,no\nBonn,yes\n-,-");
